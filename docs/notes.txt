@@ -201,3 +201,21 @@ b Gerichte: eine verschwundene Filteroption bleibt gemerkt und wird still wieder
   Vorraete-Seite seit MZP-037 behoben.
 - Vorraete: Sicherheitsabfrage, wenn "Weniger" den letzten Vorrat entfernt
   (wie MZP-038 auf der Einkaufsliste)
+- Dies soll ein Alexa-Skill für den Mahlzeitenplaner werden.
+  - Alles nötige installieren/einrichten, was wir brauchen, um einen Alexa-Skill implementieren zu könneen.
+  - Das Projekt Mahlzeitenplaner findest du unter ..\Mahlzeitenplaner. Dort kannst du nachschauen, was die App kann.
+  - Wir brauchen ein Repo: Können wir GitHub nehmen? privat oder öffentlich?
+  - Funktkionen:
+    - Mahlzeitenplaner:
+      - Mahlzeiten planen
+      - Mahlzeiten anzeigen
+      - Mahlzeiten löschen
+      - Mahlzeiten ändern
+    - Einkaufslistenplaner:
+      - Fragen, nach heutigem/morgigem Abendessen, Frühstück etc.
+      - Fragen, nach bestimmten Artikeln auf der Einkaufsliste
+      - Artikel auf die Einkaufsliste packen
+      - Fragen, nach Vorräten
+        - Wie viele Portionen von Vorrat X haben wir noch
+        - Haben wir noch Vorrat Y im Haus?
+      - Vorräte anlegen/erhöhen/vermindern
