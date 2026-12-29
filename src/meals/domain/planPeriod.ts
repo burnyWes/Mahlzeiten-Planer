@@ -1,3 +1,4 @@
+import type { AmountStep } from '../../shared/domain/quantity'
 import {
   daysAfter,
   isPlanDate,
@@ -29,32 +30,23 @@ export function isPlanPeriod(value: unknown): value is PlanPeriod {
   return isPlanDate(candidate.start) && isPeriodLength(candidate.days)
 }
 
-export function canHaveFewerDays(days: number): boolean {
-  return days > MIN_PERIOD_DAYS
+export function withShiftedStart(
+  period: PlanPeriod,
+  step: AmountStep,
+): PlanPeriod {
+  return { ...period, start: daysAfter(period.start, step) }
 }
 
-export function canHaveMoreDays(days: number): boolean {
-  return days < MAX_PERIOD_DAYS
+export function withStart(period: PlanPeriod, start: PlanDate): PlanPeriod {
+  return { ...period, start }
 }
 
-export function withEarlierStart(period: PlanPeriod): PlanPeriod {
-  return { ...period, start: daysAfter(period.start, -1) }
-}
-
-export function withLaterStart(period: PlanPeriod): PlanPeriod {
-  return { ...period, start: daysAfter(period.start, 1) }
-}
-
-export function withFewerDays(period: PlanPeriod): PlanPeriod {
-  return canHaveFewerDays(period.days)
-    ? { ...period, days: period.days - 1 }
-    : period
-}
-
-export function withMoreDays(period: PlanPeriod): PlanPeriod {
-  return canHaveMoreDays(period.days)
-    ? { ...period, days: period.days + 1 }
-    : period
+export function withSteppedDays(
+  period: PlanPeriod,
+  step: AmountStep,
+): PlanPeriod {
+  const days = period.days + step
+  return isPeriodLength(days) ? { ...period, days } : period
 }
 
 export function weekOf(today: PlanDate): PlanPeriod {

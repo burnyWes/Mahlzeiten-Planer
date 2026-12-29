@@ -1,20 +1,22 @@
 import { useState } from 'react'
+import type { AmountStep } from '../../shared/domain/quantity'
 import { BottomBar } from '../../shared/ui/BottomBar'
 import { SaveIcon } from '../../shared/ui/SaveIcon'
-import { Stepper } from '../../shared/ui/Stepper'
 import { useHeadingFocus } from '../../shared/ui/useHeadingFocus'
+import { ValueSpinner } from '../../shared/ui/ValueSpinner'
 import {
   periodDaysPhrase,
+  periodStartAnnouncement,
   planDateHeading,
   planDateName,
 } from '../domain/announcements'
+import { daysAfter, type PlanDate } from '../domain/planDate'
 import {
-  canHaveFewerDays,
-  canHaveMoreDays,
-  withEarlierStart,
-  withFewerDays,
-  withLaterStart,
-  withMoreDays,
+  MAX_PERIOD_DAYS,
+  MIN_PERIOD_DAYS,
+  withShiftedStart,
+  withStart,
+  withSteppedDays,
   type PlanPeriod,
 } from '../domain/planPeriod'
 
@@ -22,6 +24,7 @@ type PeriodPageProps = {
   period: PlanPeriod
   onApply: (period: PlanPeriod) => void
   onBack: () => void
+  today: PlanDate
   announce: (text: string) => void
 }
 
@@ -29,21 +32,23 @@ export function PeriodPage({
   period,
   onApply,
   onBack,
+  today,
   announce,
 }: PeriodPageProps) {
   const heading = useHeadingFocus()
   const [chosen, setChosen] = useState(period)
 
-  function moveStart(change: (period: PlanPeriod) => PlanPeriod) {
-    const moved = change(chosen)
-    setChosen(moved)
-    announce(planDateName(moved.start))
+  function shiftStart(step: AmountStep) {
+    setChosen(withShiftedStart(chosen, step))
   }
 
-  function changeDays(change: (period: PlanPeriod) => PlanPeriod) {
-    const changed = change(chosen)
-    setChosen(changed)
-    announce(periodDaysPhrase(changed.days))
+  function startOn(start: PlanDate) {
+    setChosen(withStart(chosen, start))
+    announce(periodStartAnnouncement(start))
+  }
+
+  function stepDays(step: AmountStep) {
+    setChosen(withSteppedDays(chosen, step))
   }
 
   return (
@@ -56,31 +61,33 @@ export function PeriodPage({
       </h1>
       <div className="field" role="group" aria-labelledby="periodStartLabel">
         <span id="periodStartLabel">Startdatum</span>
-        <Stepper
-          lessLabel="Ein Tag früher"
-          moreLabel="Ein Tag später"
-          moreDisabled={false}
-          onLess={() => moveStart(withEarlierStart)}
-          onMore={() => moveStart(withLaterStart)}
-        >
-          <span className="stepperAmount">
-            <span aria-hidden="true">{planDateHeading(chosen.start)}</span>
-            <span className="visuallyHidden">{planDateName(chosen.start)}</span>
-          </span>
-        </Stepper>
+        <ValueSpinner
+          label="Startdatum"
+          shownValue={planDateHeading(chosen.start)}
+          valueText={planDateName(chosen.start)}
+          value={null}
+          onStep={shiftStart}
+        />
+        <div className="dateShortcuts">
+          <button type="button" onClick={() => startOn(today)}>
+            Heute
+          </button>
+          <button type="button" onClick={() => startOn(daysAfter(today, 1))}>
+            Morgen
+          </button>
+        </div>
       </div>
       <div className="field" role="group" aria-labelledby="periodDaysLabel">
         <span id="periodDaysLabel">Anzahl Tage</span>
-        <Stepper
-          lessLabel="Ein Tag weniger"
-          moreLabel="Ein Tag mehr"
-          lessDisabled={!canHaveFewerDays(chosen.days)}
-          moreDisabled={!canHaveMoreDays(chosen.days)}
-          onLess={() => changeDays(withFewerDays)}
-          onMore={() => changeDays(withMoreDays)}
-        >
-          <span className="stepperAmount">{chosen.days}</span>
-        </Stepper>
+        <ValueSpinner
+          label="Anzahl Tage"
+          shownValue={chosen.days}
+          valueText={periodDaysPhrase(chosen.days)}
+          value={chosen.days}
+          minimum={MIN_PERIOD_DAYS}
+          maximum={MAX_PERIOD_DAYS}
+          onStep={stepDays}
+        />
       </div>
       <BottomBar>
         <button type="button" onClick={() => onApply(chosen)}>

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toPlanDate } from './planDate'
 import {
-  canHaveFewerDays,
-  canHaveMoreDays,
   dateAfter,
   dateBefore,
   datesOf,
@@ -12,10 +10,9 @@ import {
   samePeriod,
   shownDayIn,
   weekOf,
-  withEarlierStart,
-  withFewerDays,
-  withLaterStart,
-  withMoreDays,
+  withShiftedStart,
+  withStart,
+  withSteppedDays,
   type PlanPeriod,
 } from './planPeriod'
 
@@ -167,53 +164,31 @@ describe('shownDayIn', () => {
   })
 })
 
-describe('canHaveFewerDays', () => {
-  it('allows fewer days above one', () => {
-    expect(canHaveFewerDays(2)).toBe(true)
-  })
-
-  it('allows no fewer than one day', () => {
-    expect(canHaveFewerDays(1)).toBe(false)
-  })
-})
-
-describe('canHaveMoreDays', () => {
-  it('allows more days below ten', () => {
-    expect(canHaveMoreDays(9)).toBe(true)
-  })
-
-  it('allows no more than ten days', () => {
-    expect(canHaveMoreDays(10)).toBe(false)
-  })
-})
-
-describe('withEarlierStart', () => {
-  it('starts the period one day earlier and keeps its length', () => {
-    expect(withEarlierStart(TEN_DAYS_FROM_FRIDAY)).toEqual({
-      start: '2026-09-24',
-      days: 10,
-    })
-  })
-
-  it('starts across the beginning of a month', () => {
-    expect(
-      withEarlierStart({ start: toPlanDate('2026-10-01'), days: 3 }),
-    ).toEqual({ start: '2026-09-30', days: 3 })
-  })
-})
-
-describe('withLaterStart', () => {
+describe('withShiftedStart', () => {
   it('starts the period one day later and keeps its length', () => {
-    expect(withLaterStart(TEN_DAYS_FROM_FRIDAY)).toEqual({
+    expect(withShiftedStart(TEN_DAYS_FROM_FRIDAY, 1)).toEqual({
       start: SATURDAY,
       days: 10,
     })
   })
+
+  it('starts the period one day earlier across the beginning of a month', () => {
+    expect(
+      withShiftedStart({ start: toPlanDate('2026-10-01'), days: 3 }, -1),
+    ).toEqual({ start: '2026-09-30', days: 3 })
+  })
 })
 
-describe('withFewerDays', () => {
+describe('withSteppedDays', () => {
+  it('lengthens the period by one day', () => {
+    expect(withSteppedDays({ start: FRIDAY, days: 7 }, 1)).toEqual({
+      start: FRIDAY,
+      days: 8,
+    })
+  })
+
   it('shortens the period by one day', () => {
-    expect(withFewerDays(TEN_DAYS_FROM_FRIDAY)).toEqual({
+    expect(withSteppedDays(TEN_DAYS_FROM_FRIDAY, -1)).toEqual({
       start: FRIDAY,
       days: 9,
     })
@@ -222,19 +197,21 @@ describe('withFewerDays', () => {
   it('keeps at least one day', () => {
     const oneDay = { start: FRIDAY, days: 1 }
 
-    expect(withFewerDays(oneDay)).toEqual(oneDay)
-  })
-})
-
-describe('withMoreDays', () => {
-  it('lengthens the period by one day', () => {
-    expect(withMoreDays({ start: FRIDAY, days: 7 })).toEqual({
-      start: FRIDAY,
-      days: 8,
-    })
+    expect(withSteppedDays(oneDay, -1)).toEqual(oneDay)
   })
 
   it('keeps at most ten days', () => {
-    expect(withMoreDays(TEN_DAYS_FROM_FRIDAY)).toEqual(TEN_DAYS_FROM_FRIDAY)
+    expect(withSteppedDays(TEN_DAYS_FROM_FRIDAY, 1)).toEqual(
+      TEN_DAYS_FROM_FRIDAY,
+    )
+  })
+})
+
+describe('withStart', () => {
+  it('starts the period on the given day and keeps its length', () => {
+    expect(withStart(TEN_DAYS_FROM_FRIDAY, MONDAY)).toEqual({
+      start: MONDAY,
+      days: 10,
+    })
   })
 })

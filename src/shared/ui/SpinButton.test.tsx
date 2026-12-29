@@ -43,6 +43,23 @@ describe('SpinButton', () => {
     expect(screen.getByRole('spinbutton')).not.toHaveAttribute('aria-valuenow')
   })
 
+  it('reports no bounds when it has none', () => {
+    render(
+      <SpinButton
+        label="Startdatum"
+        value={null}
+        valueText="Dienstag, 29. Dezember"
+        onStep={() => undefined}
+      >
+        ▲▼
+      </SpinButton>,
+    )
+
+    const field = screen.getByRole('spinbutton', { name: 'Startdatum' })
+    expect(field).not.toHaveAttribute('aria-valuemin')
+    expect(field).not.toHaveAttribute('aria-valuemax')
+  })
+
   it('steps up on arrow up without scrolling the page', () => {
     const { field, steps } = renderSpinButton()
 

@@ -244,16 +244,17 @@ function renderSignedInAppOnFriday() {
   )
 }
 
+async function stepSpinner(name: string, steps: number) {
+  if (steps === 0) return
+  screen.getByRole('spinbutton', { name }).focus()
+  const key = steps > 0 ? '{ArrowUp}' : '{ArrowDown}'
+  await userEvent.keyboard(key.repeat(Math.abs(steps)))
+}
+
 async function applyPeriod(daysAfterMonday: number, days: number) {
   await userEvent.click(screen.getByRole('button', { name: 'Zeitraum wählen' }))
-  const laterButton = screen.getByRole('button', { name: 'Ein Tag später' })
-  for (let step = 0; step < daysAfterMonday; step++)
-    await userEvent.click(laterButton)
-  const stepButton = screen.getByRole('button', {
-    name: days > 7 ? 'Ein Tag mehr' : 'Ein Tag weniger',
-  })
-  for (let step = 0; step < Math.abs(days - 7); step++)
-    await userEvent.click(stepButton)
+  await stepSpinner('Startdatum', daysAfterMonday)
+  await stepSpinner('Anzahl Tage', days - 7)
   await userEvent.click(screen.getByRole('button', { name: 'Übernehmen' }))
 }
 

@@ -10,8 +10,8 @@ type SpinButtonProps = {
   label: string
   className?: string
   value: number | null
-  minimum: number
-  maximum: number
+  minimum?: number
+  maximum?: number
   valueText: string
   onStep: (step: AmountStep) => void
   children: ReactNode

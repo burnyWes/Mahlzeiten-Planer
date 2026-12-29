@@ -375,6 +375,10 @@ export function periodAppliedAnnouncement(period: PlanPeriod): string {
   return `Zeitraum ${periodRangePhrase(period)}, ${periodDaysPhrase(period.days)}.`
 }
 
+export function periodStartAnnouncement(date: PlanDate): string {
+  return `Startdatum ${planDateName(date)}`
+}
+
 export function dayShownAnnouncement(date: PlanDate): string {
   return `${planDateName(date)}.`
 }

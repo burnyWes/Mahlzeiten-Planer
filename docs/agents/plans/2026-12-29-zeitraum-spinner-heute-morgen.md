@@ -64,30 +64,30 @@ Heute bauen `PeriodPage.tsx:57-84` mit `Stepper` und eigenen Ansagen (`:37-47`) 
 Abhängigkeiten: keine
 
 **Aufgaben**:
-- [ ] `src/shared/ui/SpinButton.tsx`: `minimum`/`maximum` optional. Test zuerst in `SpinButton.test.tsx`: ohne Grenzen fehlen `aria-valuemin`/`aria-valuemax`.
-- [ ] Neu `src/shared/ui/ValueSpinner.tsx`: Props `label`, `shownValue`, `valueText`, `value`, `minimum?`, `maximum?`, `onStep`. Aufbau: `SpinButton` (Klasse `valueSpinner`) mit `<span className="spinnerValue" aria-hidden="true">`, daneben `<span className="spinArrows">` mit `SpinArrow` ▲ (+1) und ▼ (−1). Test `ValueSpinner.test.tsx`: Name, Wert, ▲/▼ rufen `onStep`.
-- [ ] `src/index.css`: `.valueSpinner` (Zeile, `align-self: flex-start`, Ecken wie `.amountSpinner`), `.spinnerValue` (zentriert, `min-width`, `white-space: nowrap`), `.spinArrows` (Spalte, `gap: 0.25rem`).
-- [ ] `src/meals/domain/planPeriod.ts`: `withShiftedStart(period, step: AmountStep)` und `withSteppedDays(period, step)` ersetzen `withEarlierStart`/`withLaterStart`/`withFewerDays`/`withMoreDays`. Tests in `planPeriod.test.ts` zuerst; alte Funktionen und `canHaveFewerDays`/`canHaveMoreDays` entfernen, falls ungenutzt.
-- [ ] `src/meals/ui/PeriodPage.tsx`: beide `Stepper` durch `ValueSpinner` ersetzen. Startdatum: `label="Startdatum"`, `shownValue=planDateHeading`, `valueText=planDateName`, `value={null}`. Tage: `label="Anzahl Tage"`, `shownValue=days`, `valueText=periodDaysPhrase`, `value=days`, Grenzen `MIN_PERIOD_DAYS`/`MAX_PERIOD_DAYS`. Kein `announce` bei Schritten.
-- [ ] `src/meals/ui/WeekPlanArea.test.tsx`: Helfer `moveStart`/`stepDaysTo`/`shownStart`/`shownPeriodDays` auf Spinner umstellen (Pfeiltasten auf `getByRole('spinbutton', { name })`, Wert über `aria-valuetext`). Tests anpassen: Grenzen 1 bis 10 ohne Ansage, Startdatum verschieben zeigt „So. 20.09.“ und liest „Sonntag, 20. September“, ohne Ansage.
+- [x] `src/shared/ui/SpinButton.tsx`: `minimum`/`maximum` optional. Test zuerst in `SpinButton.test.tsx`: ohne Grenzen fehlen `aria-valuemin`/`aria-valuemax`.
+- [x] Neu `src/shared/ui/ValueSpinner.tsx`: Props `label`, `shownValue`, `valueText`, `value`, `minimum?`, `maximum?`, `onStep`. Aufbau: `SpinButton` (Klasse `valueSpinner`) mit `<span className="spinnerValue" aria-hidden="true">`, daneben `<span className="spinArrows">` mit `SpinArrow` ▲ (+1) und ▼ (−1). Test `ValueSpinner.test.tsx`: Name, Wert, ▲/▼ rufen `onStep`.
+- [x] `src/index.css`: `.valueSpinner` (Zeile, `align-self: flex-start`, Ecken wie `.amountSpinner`), `.spinnerValue` (zentriert, `min-width`, `white-space: nowrap`), `.spinArrows` (Spalte, `gap: 0.25rem`).
+- [x] `src/meals/domain/planPeriod.ts`: `withShiftedStart(period, step: AmountStep)` und `withSteppedDays(period, step)` ersetzen `withEarlierStart`/`withLaterStart`/`withFewerDays`/`withMoreDays`. Tests in `planPeriod.test.ts` zuerst; alte Funktionen und `canHaveFewerDays`/`canHaveMoreDays` entfernen, falls ungenutzt.
+- [x] `src/meals/ui/PeriodPage.tsx`: beide `Stepper` durch `ValueSpinner` ersetzen. Startdatum: `label="Startdatum"`, `shownValue=planDateHeading`, `valueText=planDateName`, `value={null}`. Tage: `label="Anzahl Tage"`, `shownValue=days`, `valueText=periodDaysPhrase`, `value=days`, Grenzen `MIN_PERIOD_DAYS`/`MAX_PERIOD_DAYS`. Kein `announce` bei Schritten.
+- [x] `src/meals/ui/WeekPlanArea.test.tsx`: Helfer `moveStart`/`stepDaysTo`/`shownStart`/`shownPeriodDays` auf Spinner umstellen (Pfeiltasten auf `getByRole('spinbutton', { name })`, Wert über `aria-valuetext`). Tests anpassen: Grenzen 1 bis 10 ohne Ansage, Startdatum verschieben zeigt „So. 20.09.“ und liest „Sonntag, 20. September“, ohne Ansage.
 
 **Automatisierte Verifikation**:
-- [ ] `npm run test` grün, darunter die neuen Tests für `SpinButton`, `ValueSpinner`, `planPeriod` und `WeekPlanArea`.
-- [ ] `npm run lint` und `npm run build` laufen durch.
+- [x] `npm run test` grün, darunter die neuen Tests für `SpinButton`, `ValueSpinner`, `planPeriod` und `WeekPlanArea`.
+- [x] `npm run lint` und `npm run build` laufen durch.
 
 ### Phase 2: Knöpfe „Heute“ und „Morgen“
 
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] `planPeriod.ts`: `withStart(period, start: PlanDate)` behält `days`. Test zuerst.
-- [ ] `src/meals/domain/announcements.ts`: `periodStartAnnouncement(date)` → `Startdatum ${planDateName(date)}`. Test zuerst.
-- [ ] `SignedInApp.tsx`: `today` an `WeekPlanArea` übergeben. `WeekPlanArea.tsx`: Eigenschaft `today: PlanDate`, an `PeriodPage` weiterreichen.
-- [ ] `PeriodPage.tsx`: Eigenschaft `today`. Unter dem Datums-Spinner, in der Gruppe „Startdatum“: `<div className="pageActions">` (oder eine eigene Zeilenklasse) mit Knöpfen „Heute“ (`withStart(chosen, today)`) und „Morgen“ (`withStart(chosen, daysAfter(today, 1))`), jeweils mit `announce(periodStartAnnouncement(...))`.
-- [ ] `WeekPlanArea.test.tsx`: `renderWeekPlanArea` reicht ein festes `today` durch. Neue Tests: „Heute“ setzt das Startdatum auf heute und sagt es an, „Morgen“ ebenso. Danach speichert „Übernehmen“ den Zeitraum ab diesem Datum. Ist das Datum schon heute, sagt „Heute“ trotzdem an.
+- [x] `planPeriod.ts`: `withStart(period, start: PlanDate)` behält `days`. Test zuerst.
+- [x] `src/meals/domain/announcements.ts`: `periodStartAnnouncement(date)` → `Startdatum ${planDateName(date)}`. Test zuerst.
+- [x] `SignedInApp.tsx`: `today` an `WeekPlanArea` übergeben. `WeekPlanArea.tsx`: Eigenschaft `today: PlanDate`, an `PeriodPage` weiterreichen.
+- [x] `PeriodPage.tsx`: Eigenschaft `today`. Unter dem Datums-Spinner, in der Gruppe „Startdatum“: `<div className="pageActions">` (oder eine eigene Zeilenklasse) mit Knöpfen „Heute“ (`withStart(chosen, today)`) und „Morgen“ (`withStart(chosen, daysAfter(today, 1))`), jeweils mit `announce(periodStartAnnouncement(...))`.
+- [x] `WeekPlanArea.test.tsx`: `renderWeekPlanArea` reicht ein festes `today` durch. Neue Tests: „Heute“ setzt das Startdatum auf heute und sagt es an, „Morgen“ ebenso. Danach speichert „Übernehmen“ den Zeitraum ab diesem Datum. Ist das Datum schon heute, sagt „Heute“ trotzdem an.
 
 **Automatisierte Verifikation**:
-- [ ] `npm run test`, `npm run lint` und `npm run build` grün.
+- [x] `npm run test`, `npm run lint` und `npm run build` grün.
 
 **Manuelle Verifikation** (gesammelt am Ende, auf dem iPhone mit VoiceOver):
 - [ ] Wischen nach oben/unten auf „Startdatum“ verschiebt um einen Tag, VoiceOver liest das neue Datum genau einmal.

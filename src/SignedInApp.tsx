@@ -355,6 +355,7 @@ export function SignedInApp({
         random={random}
         onAddToShoppingList={addWeekPlanToShoppingList}
         onPeriodApplied={() => setChosenDay(null)}
+        today={today}
       />
     )
 

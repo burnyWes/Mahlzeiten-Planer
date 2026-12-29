@@ -98,6 +98,7 @@ const WEDNESDAY = toPlanDate('2026-09-23')
 const THURSDAY = toPlanDate('2026-09-24')
 const FRIDAY = toPlanDate('2026-09-25')
 const SUNDAY = toPlanDate('2026-09-27')
+const TODAY = WEDNESDAY
 
 const WEEK: PlanPeriod = { start: MONDAY, days: 7 }
 const WEEK_DATES = datesOf(WEEK)
@@ -182,6 +183,7 @@ function WeekPlanAreaUnderTest({
       random={random}
       onAddToShoppingList={onAddToShoppingList}
       onPeriodApplied={() => setChosenDay(null)}
+      today={TODAY}
     />
   )
 }
@@ -396,37 +398,39 @@ function openPeriod() {
   return userEvent.click(periodButton())
 }
 
-function shownStart() {
-  return within(screen.getByRole('group', { name: 'Startdatum' })).getByText(
-    /^\S+, \d+\. \S+$/,
-  )
+function startSpinner() {
+  return screen.getByRole('spinbutton', { name: 'Startdatum' })
 }
 
-async function moveStart(days: number) {
-  const button = screen.getByRole('button', {
-    name: days > 0 ? 'Ein Tag später' : 'Ein Tag früher',
-  })
-  for (let step = 0; step < Math.abs(days); step++)
-    await userEvent.click(button)
+function shownStart() {
+  return startSpinner().getAttribute('aria-valuetext')
+}
+
+async function pressArrowsOn(spinner: HTMLElement, steps: number) {
+  if (steps === 0) return
+  spinner.focus()
+  const key = steps > 0 ? '{ArrowUp}' : '{ArrowDown}'
+  await userEvent.keyboard(key.repeat(Math.abs(steps)))
+}
+
+function moveStart(days: number) {
+  return pressArrowsOn(startSpinner(), days)
 }
 
 function applyButton() {
   return screen.getByRole('button', { name: 'Übernehmen' })
 }
 
-function shownPeriodDays() {
-  return within(screen.getByRole('group', { name: 'Anzahl Tage' })).getByText(
-    /^\d+$/,
-  ).textContent
+function daysSpinner() {
+  return screen.getByRole('spinbutton', { name: 'Anzahl Tage' })
 }
 
-async function stepDaysTo(days: number) {
-  const current = Number(shownPeriodDays())
-  const button = screen.getByRole('button', {
-    name: days > current ? 'Ein Tag mehr' : 'Ein Tag weniger',
-  })
-  for (let step = 0; step < Math.abs(days - current); step++)
-    await userEvent.click(button)
+function shownPeriodDays() {
+  return daysSpinner().getAttribute('aria-valuetext')
+}
+
+function stepDays(steps: number) {
+  return pressArrowsOn(daysSpinner(), steps)
 }
 
 function mealTimeRows() {
@@ -2150,26 +2154,25 @@ describe('WeekPlanArea', () => {
     await openPeriod()
 
     expect(screen.getByRole('heading', { name: 'Zeitraum' })).toHaveFocus()
-    expect(shownStart()).toHaveTextContent('Montag, 21. September')
-    expect(shownPeriodDays()).toBe('7')
+    expect(shownStart()).toBe('Montag, 21. September')
+    expect(shownPeriodDays()).toBe('7 Tage')
   })
 
   it('limits the days of the period to one up to ten', async () => {
     const { announcements } = renderWeekPlanArea([bolognese])
 
     await openPeriod()
-    await stepDaysTo(10)
+    announcements.length = 0
+    await stepDays(5)
 
-    expect(shownPeriodDays()).toBe('10')
-    expect(announcements.at(-1)).toBe('10 Tage')
-    expect(screen.getByRole('button', { name: 'Ein Tag mehr' })).toBeDisabled()
+    expect(shownPeriodDays()).toBe('10 Tage')
 
-    await stepDaysTo(1)
+    await stepDays(-12)
 
-    expect(announcements.at(-1)).toBe('1 Tag')
-    expect(
-      screen.getByRole('button', { name: 'Ein Tag weniger' }),
-    ).toBeDisabled()
+    expect(shownPeriodDays()).toBe('1 Tag')
+    expect(daysSpinner()).toHaveAttribute('aria-valuemin', '1')
+    expect(daysSpinner()).toHaveAttribute('aria-valuemax', '10')
+    expect(announcements).toEqual([])
   })
 
   it('applies the chosen period and says so', async () => {
@@ -2177,7 +2180,7 @@ describe('WeekPlanArea', () => {
 
     await openPeriod()
     await moveStart(4)
-    await stepDaysTo(10)
+    await stepDays(3)
     await userEvent.click(applyButton())
 
     expect(weekPlanClient.storedWeekPlan().period).toEqual({
@@ -2211,23 +2214,25 @@ describe('WeekPlanArea', () => {
     expect(Object.keys(stored.days)).not.toContain(MONDAY)
   })
 
-  it('moves the start by one day and names it', async () => {
+  it('moves the start by one day without saying so itself', async () => {
     const { announcements } = renderWeekPlanArea([bolognese])
 
     await openPeriod()
+    announcements.length = 0
     await moveStart(-1)
 
-    expect(shownStart()).toHaveTextContent('Sonntag, 20. September')
-    expect(
-      within(screen.getByRole('group', { name: 'Startdatum' })).getByText(
-        'So. 20.09.',
-      ),
-    ).toHaveAttribute('aria-hidden', 'true')
-    expect(announcements.at(-1)).toBe('Sonntag, 20. September')
+    expect(shownStart()).toBe('Sonntag, 20. September')
+    expect(within(startSpinner()).getByText('So. 20.09.')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    expect(startSpinner()).not.toHaveAttribute('aria-valuemin')
+    expect(startSpinner()).not.toHaveAttribute('aria-valuemax')
 
     await moveStart(2)
 
-    expect(announcements.at(-1)).toBe('Dienstag, 22. September')
+    expect(shownStart()).toBe('Dienstag, 22. September')
+    expect(announcements).toEqual([])
   })
 
   it('goes back to the plan without applying', async () => {
@@ -2250,7 +2255,7 @@ describe('WeekPlanArea', () => {
 
     await openPeriod()
     await moveStart(4)
-    await stepDaysTo(10)
+    await stepDays(3)
     await userEvent.click(applyButton())
     for (let step = 0; step < 9; step++)
       await userEvent.click(
@@ -2261,6 +2266,89 @@ describe('WeekPlanArea', () => {
     expect(
       screen.getByRole('button', { name: 'Nächster Tag' }),
     ).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('starts the period today and says so', async () => {
+    const { weekPlanClient, announcements } = renderWeekPlanArea([bolognese])
+
+    await openPeriod()
+    await userEvent.click(screen.getByRole('button', { name: 'Heute' }))
+
+    expect(shownStart()).toBe('Mittwoch, 23. September')
+    expect(announcements.at(-1)).toBe('Startdatum Mittwoch, 23. September')
+    expect(screen.getByRole('button', { name: 'Heute' })).toHaveFocus()
+
+    await userEvent.click(applyButton())
+
+    expect(weekPlanClient.storedWeekPlan().period).toEqual({
+      start: WEDNESDAY,
+      days: 7,
+    })
+  })
+
+  it('starts the period tomorrow and says so', async () => {
+    const { weekPlanClient, announcements } = renderWeekPlanArea([bolognese])
+
+    await openPeriod()
+    await userEvent.click(screen.getByRole('button', { name: 'Morgen' }))
+
+    expect(shownStart()).toBe('Donnerstag, 24. September')
+    expect(announcements.at(-1)).toBe('Startdatum Donnerstag, 24. September')
+
+    await userEvent.click(applyButton())
+
+    expect(weekPlanClient.storedWeekPlan().period).toEqual({
+      start: THURSDAY,
+      days: 7,
+    })
+  })
+
+  it('says the start date again when it already is today', async () => {
+    const { announcements } = renderWeekPlanArea([bolognese])
+
+    await openPeriod()
+    announcements.length = 0
+    await userEvent.click(screen.getByRole('button', { name: 'Heute' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Heute' }))
+
+    expect(announcements).toEqual([
+      'Startdatum Mittwoch, 23. September',
+      'Startdatum Mittwoch, 23. September',
+    ])
+    expect(screen.getByRole('button', { name: 'Heute' })).toBeEnabled()
+  })
+
+  it('offers today and tomorrow within the start date', async () => {
+    renderWeekPlanArea([bolognese])
+
+    await openPeriod()
+
+    const startGroup = screen.getByRole('group', { name: 'Startdatum' })
+    expect(within(startGroup).getByRole('button', { name: 'Heute' })).toBe(
+      screen.getByRole('button', { name: 'Heute' }),
+    )
+    expect(within(startGroup).getByRole('button', { name: 'Morgen' })).toBe(
+      screen.getByRole('button', { name: 'Morgen' }),
+    )
+  })
+
+  it('orders the start date, today, tomorrow, the days and applying', async () => {
+    renderWeekPlanArea([bolognese])
+
+    await openPeriod()
+
+    const focusOrder = []
+    for (let step = 0; step < 5; step++) {
+      await userEvent.tab()
+      focusOrder.push(document.activeElement)
+    }
+    expect(focusOrder).toEqual([
+      startSpinner(),
+      screen.getByRole('button', { name: 'Heute' }),
+      screen.getByRole('button', { name: 'Morgen' }),
+      daysSpinner(),
+      applyButton(),
+    ])
   })
 
   it('has no accessibility violations on the period page', async () => {

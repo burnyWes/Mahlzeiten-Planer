@@ -245,6 +245,34 @@ button[aria-disabled='true'] {
   border-color: var(--accentLine);
 }
 
+.valueSpinner {
+  display: flex;
+  align-items: stretch;
+  align-self: flex-start;
+  gap: 0.5rem;
+  border-radius: 6px;
+}
+
+.spinnerValue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6rem;
+  white-space: nowrap;
+}
+
+.dateShortcuts {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.spinArrows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .itemList label,
 .ruleGroup label,
 .sortSwitch label {

@@ -37,6 +37,7 @@ import {
   planDateName,
   periodAppliedAnnouncement,
   periodDaysPhrase,
+  periodStartAnnouncement,
   dayShownAnnouncement,
   dayViewShownAnnouncement,
   fixedSlotText,
@@ -1279,5 +1280,13 @@ describe('meal category catalog', () => {
 
   it('confirms a created category', () => {
     expect(categoryCreatedAnnouncement('Pasta')).toBe('Pasta angelegt.')
+  })
+})
+
+describe('periodStartAnnouncement', () => {
+  it('names the new start date', () => {
+    expect(periodStartAnnouncement(FRIDAY)).toBe(
+      'Startdatum Freitag, 25. September',
+    )
   })
 })

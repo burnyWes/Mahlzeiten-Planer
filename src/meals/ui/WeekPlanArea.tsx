@@ -73,6 +73,7 @@ type WeekPlanAreaProps = {
   random: RandomSource
   onAddToShoppingList: (transfer: WeekPlanTransfer) => void
   onPeriodApplied: () => void
+  today: PlanDate
 }
 
 export function WeekPlanArea({
@@ -90,6 +91,7 @@ export function WeekPlanArea({
   random,
   onAddToShoppingList,
   onPeriodApplied,
+  today,
 }: WeekPlanAreaProps) {
   const [page, setPage] = useState<'plan' | 'period'>('plan')
   const randomCandidateCount = randomCandidates(meals).length
@@ -248,6 +250,7 @@ export function WeekPlanArea({
         period={plan.period}
         onApply={applyPeriod}
         onBack={() => setPage('plan')}
+        today={today}
         announce={announce}
       />
     )
