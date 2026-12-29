@@ -30,7 +30,8 @@ Stepper-Knöpfe. Dazu kommen die Knöpfe „Heute“ und „Morgen“ für das S
    - Warum: gleiche Bedienung wie bei der Menge, ein VoiceOver-Element.
    - Auswirkung: `Stepper` bleibt für `ShoppingItemRow` und `SupplyListRow` erhalten.
 2. **Optionale Grenzen in `SpinButton`:** Ohne `minimum`/`maximum` fehlen `aria-valuemin`/`aria-valuemax`.
-   - Warum: Das Startdatum bleibt unbegrenzt. Der Datums-Spinner bekommt `value={null}`.
+   - Warum: Das Startdatum bleibt unbegrenzt.
+   - Korrektur nach Test auf dem iPhone: Der Datums-Spinner bekommt als `value` die fortlaufende Tagesnummer (`dayNumberOf`) statt `null`. Ohne sich ändernden `aria-valuenow` schickt WebKit die Pfeiltaste ein zweites Mal (`alterRangeValue`), ein Wischer sprang zwei Tage.
 3. **Ansagen:** Die Spinner sagen nichts selbst an. „Heute“/„Morgen“ sagen `periodStartAnnouncement` an.
    - Warum: keine doppelte Ansage. Bei den Knöpfen bleibt der Fokus auf dem Knopf.
 4. **„Heute“ durchreichen:** `SignedInApp` → `WeekPlanArea` (neue Eigenschaft `today`) → `PeriodPage`. Neu in der Fachlogik: `withStart(period, date)`.

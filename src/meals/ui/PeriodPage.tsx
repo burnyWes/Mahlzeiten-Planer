@@ -10,7 +10,7 @@ import {
   planDateHeading,
   planDateName,
 } from '../domain/announcements'
-import { daysAfter, type PlanDate } from '../domain/planDate'
+import { dayNumberOf, daysAfter, type PlanDate } from '../domain/planDate'
 import {
   MAX_PERIOD_DAYS,
   MIN_PERIOD_DAYS,
@@ -65,7 +65,9 @@ export function PeriodPage({
           label="Startdatum"
           shownValue={planDateHeading(chosen.start)}
           valueText={planDateName(chosen.start)}
-          value={null}
+          // WebKit sends the arrow key a second time when aria-valuenow stays
+          // the same, see alterRangeValue in https://github.com/WebKit/WebKit/blob/main/Source/WebCore/accessibility/AccessibilityNodeObject.cpp
+          value={dayNumberOf(chosen.start)}
           onStep={shiftStart}
         />
         <div className="dateShortcuts">

@@ -2228,8 +2228,14 @@ describe('WeekPlanArea', () => {
     )
     expect(startSpinner()).not.toHaveAttribute('aria-valuemin')
     expect(startSpinner()).not.toHaveAttribute('aria-valuemax')
+    const numberOfSunday = Number(startSpinner().getAttribute('aria-valuenow'))
 
     await moveStart(2)
+
+    expect(startSpinner()).toHaveAttribute(
+      'aria-valuenow',
+      String(numberOfSunday + 2),
+    )
 
     expect(shownStart()).toBe('Dienstag, 22. September')
     expect(announcements).toEqual([])

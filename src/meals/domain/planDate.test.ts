@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  dayNumberOf,
   dayOfMonth,
   daysAfter,
   isPlanDate,
@@ -112,5 +113,20 @@ describe('monthOf', () => {
   it('counts the months from one', () => {
     expect(monthOf(toPlanDate('2026-01-31'))).toBe(1)
     expect(monthOf(toPlanDate('2026-12-01'))).toBe(12)
+  })
+})
+
+describe('dayNumberOf', () => {
+  it('counts the days since the first of January 1970', () => {
+    expect(dayNumberOf(toPlanDate('1970-01-01'))).toBe(0)
+    expect(dayNumberOf(toPlanDate('1970-01-02'))).toBe(1)
+  })
+
+  it('grows by one with every following day, across months and years', () => {
+    const newYearsEve = toPlanDate('2026-12-31')
+
+    expect(dayNumberOf(daysAfter(newYearsEve, 1))).toBe(
+      dayNumberOf(newYearsEve) + 1,
+    )
   })
 })

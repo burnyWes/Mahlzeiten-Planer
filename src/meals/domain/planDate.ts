@@ -65,6 +65,10 @@ export function daysAfter(date: PlanDate, count: number): PlanDate {
   )
 }
 
+export function dayNumberOf(date: PlanDate): number {
+  return Math.round(utcTimeOf(date) / MILLISECONDS_PER_DAY)
+}
+
 export function weekdayOf(date: PlanDate): Weekday {
   return WEEKDAYS[
     (new Date(utcTimeOf(date)).getUTCDay() + DAYS_FROM_SUNDAY_TO_MONDAY) %
