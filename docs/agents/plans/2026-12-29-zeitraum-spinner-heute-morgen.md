@@ -5,7 +5,7 @@ branch: main
 story: MZP-050
 topic: "Zeitraum: Spinner für Startdatum und Tage, Knöpfe Heute und Morgen"
 tags: [plan, meals, week-plan, period, spinner, voiceover]
-status: ready
+status: done
 ---
 
 # PLAN: MZP-050 — Zeitraum: Spinner für Startdatum und Tage, Knöpfe Heute und Morgen
@@ -15,14 +15,14 @@ Stepper-Knöpfe. Dazu kommen die Knöpfe „Heute“ und „Morgen“ für das S
 
 ## Akzeptanzkriterien
 
-- [ ] Das Startdatum ist ein Spinner wie bei der Menge: „Di. 29.12.“ im Spinner, ▲ und ▼ übereinander rechts daneben.
-- [ ] VoiceOver liest „Startdatum, Dienstag, 29. Dezember“. Pfeil hoch/▲ ist ein Tag später, Pfeil runter/▼ ein Tag früher. Das Datum ist nicht begrenzt.
-- [ ] Die Anzahl der Tage ist ein Spinner nach demselben Muster, 1 bis 10, an den Grenzen passiert nichts. VoiceOver liest „Anzahl Tage, 7 Tage“.
-- [ ] Die Spinner sagen nichts mehr selbst an.
-- [ ] „Heute“ und „Morgen“ stehen nebeneinander unter dem Datums-Spinner, in der Gruppe „Startdatum“. Sie sind nie ausgegraut.
-- [ ] Ein Tippen auf einen der Knöpfe setzt das Startdatum und sagt „Startdatum Dienstag, 29. Dezember“ an.
-- [ ] Reihenfolge: Startdatum-Spinner, Heute, Morgen, Anzahl-Tage-Spinner, Übernehmen.
-- [ ] Erst „Übernehmen“ speichert, „Zurück zum Wochenplan“ verwirft wie bisher.
+- [x] Das Startdatum ist ein Spinner wie bei der Menge: „Di. 29.12.“ im Spinner, ▲ und ▼ übereinander rechts daneben.
+- [x] VoiceOver liest „Startdatum, Dienstag, 29. Dezember“. Pfeil hoch/▲ ist ein Tag später, Pfeil runter/▼ ein Tag früher. Das Datum ist nicht begrenzt.
+- [x] Die Anzahl der Tage ist ein Spinner nach demselben Muster, 1 bis 10, an den Grenzen passiert nichts. VoiceOver liest „Anzahl Tage, 7 Tage“.
+- [x] Die Spinner sagen nichts mehr selbst an.
+- [x] „Heute“ und „Morgen“ stehen nebeneinander unter dem Datums-Spinner, in der Gruppe „Startdatum“. Sie sind nie ausgegraut.
+- [x] Ein Tippen auf einen der Knöpfe setzt das Startdatum und sagt „Startdatum Dienstag, 29. Dezember“ an.
+- [x] Reihenfolge: Startdatum-Spinner, Heute, Morgen, Anzahl-Tage-Spinner, Übernehmen.
+- [x] Erst „Übernehmen“ speichert, „Zurück zum Wochenplan“ verwirft wie bisher.
 
 ## Wesentliche Entscheidungen
 
@@ -91,10 +91,10 @@ Abhängigkeiten: Phase 1
 - [x] `npm run test`, `npm run lint` und `npm run build` grün.
 
 **Manuelle Verifikation** (gesammelt am Ende, auf dem iPhone mit VoiceOver):
-- [ ] Wischen nach oben/unten auf „Startdatum“ verschiebt um einen Tag, VoiceOver liest das neue Datum genau einmal.
-- [ ] „Anzahl Tage“ geht von 1 bis 10, das neue Ergebnis wird genau einmal gelesen.
-- [ ] „Heute“ und „Morgen“ setzen das Datum und werden angesagt. Die Reihenfolge stimmt.
-- [ ] ▲/▼ per Tippen funktionieren für Sehende. Das Layout passt auch in Farbumkehr.
+- [x] Wischen nach oben/unten auf „Startdatum“ verschiebt um einen Tag, VoiceOver liest das neue Datum genau einmal.
+- [x] „Anzahl Tage“ geht von 1 bis 10, das neue Ergebnis wird genau einmal gelesen.
+- [x] „Heute“ und „Morgen“ setzen das Datum und werden angesagt. Die Reihenfolge stimmt.
+- [x] ▲/▼ per Tippen funktionieren für Sehende. Das Layout passt auch in Farbumkehr.
 
 ## Verweise
 
